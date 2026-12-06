@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VS Code - translate.js</title>
+    <!-- Highlight.js for syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/vs2015.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <style>
+        body { 
+            margin: 0; padding: 0; background: #1e1e1e; color: #d4d4d4; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; height: 100vh; overflow: hidden; 
+        }
+        /* TopBar */
+        .topbar {
+            position: absolute; top: 0; left: 0; width: 100%; height: 30px;
+            background: #333333; display: flex; align-items: center; justify-content: center;
+            font-size: 12px; color: #ccc; z-index: 10;
+        }
+        .window { padding-top: 30px; display: flex; width: 100%; }
+        /* Sidebar */
+        .sidebar { 
+            width: 250px; background: #252526; border-right: 1px solid #333; 
+            display: flex; flex-direction: column; 
+        }
+        .sidebar-header { padding: 10px 20px; font-size: 11px; text-transform: uppercase; color: #969696; }
+        .file-item { padding: 5px 20px 5px 35px; font-size: 13px; display: flex; align-items: center; gap: 8px; position: relative;}
+        .file-item::before { content: '📄'; position: absolute; left: 15px; font-size: 12px; }
+        .file-item.active { background: #37373d; color: #fff; }
+        /* Main */
+        .main { flex: 1; display: flex; flex-direction: column; background: #1e1e1e; }
+        .tabs { height: 35px; background: #2d2d2d; display: flex; border-bottom: 1px solid #1e1e1e; }
+        .tab { 
+            background: #1e1e1e; padding: 0 15px; display: flex; align-items: center; gap: 8px;
+            font-size: 13px; color: #fff; border-top: 2px solid #007acc; border-right: 1px solid #2d2d2d;
+        }
+        .tab::before { content: '📄'; font-size: 12px; }
+        .code-container { flex: 1; overflow: auto; padding-bottom: 50px; }
+        pre { margin: 0; padding: 20px; font-size: 16px; font-family: 'Consolas', 'Courier New', monospace; line-height: 1.6; }
+        
+        .highlighted {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 3px solid #007acc;
+            display: inline-block;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">translate.js - ContribBridge - Visual Studio Code</div>
+    <div class="window">
+        <div class="sidebar">
+            <div class="sidebar-header">Explorer</div>
+            <div style="font-size: 11px; padding: 5px 15px; font-weight: bold; color: #ccc;">CONTRIBBRIDGE</div>
+            <div class="file-item">index.html</div>
+            <div class="file-item">server.js</div>
+            <div class="file-item active">translate.js</div>
+            <div class="file-item">package.json</div>
+        </div>
+        <div class="main">
+            <div class="tabs">
+                <div class="tab">translate.js</div>
+            </div>
+            <div class="code-container">
+<pre><code class="language-javascript" id="codeBlock">import { LingoDotDevEngine } from 'lingo.dev/sdk';
+import { marked } from 'marked';
+import TurndownService from 'turndown';
+
+// ─── Method 1: detectLocale ──────────────────────────────────────
+export async function detectLanguage(text) {
+  const engine = lingo ?? (await initLingo());
+  const locale = await engine.recognizeLocale(text);
+  return {
+    locale,
+    isEnglish: locale === 'en' || locale.startsWith('en-'),
+  };
+}
+
+// ─── Method 2 + 3: localizeText + localizeHtml ───────────────────
+export async function translateIssue({ title, body, detectedLocale }) {
+  const engine = lingo ?? (await initLingo());
+  const td = new TurndownService();
+
+  // title translation
+  const translatedTitle = await engine.localizeText(title, {
+    sourceLocale: detectedLocale,
+    targetLocale: 'en',
+  });
+
+  // body translation (HTML preserves codebase blocks)
+  const bodyHtml = marked.parse(body);
+  const translatedHtml = await engine.localizeHtml(bodyHtml, {
+    sourceLocale: detectedLocale,
+    targetLocale: 'en',
+  });
+
+  return { translatedTitle, translatedBody: td.turndown(translatedHtml) };
+}
+
+// ─── Method 4: localizeChat ──────────────────────────────────────
+export async function translateThread(messages, targetLocale) {
+  const engine = lingo ?? (await initLingo());
+  return await engine.localizeChat(
+    messages.map((m) => ({ name: m.author, text: m.body })),
+    { sourceLocale: 'en', targetLocale }
+  );
+}
+
+// ─── Method 5: localizeObject ────────────────────────────────────
+export async function translateObject(obj, { sourceLocale, targetLocale }) {
+  const engine = lingo ?? (await initLingo());
+  return await engine.localizeObject(obj, { sourceLocale, targetLocale });
+}
+</code></pre>
+            </div>
+        </div>
+    </div>
+    <script>
+        hljs.highlightAll();
+
+        // Helper to scroll down
+        window.scrollCodeTo = function(scrollTop) {
+            document.querySelector('.code-container').scrollTo({
+                top: scrollTop,
+                behavior: 'smooth'
+            });
+        }
+    </script>
+</body>
+</html>

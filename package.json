@@ -29,7 +29,11 @@
     "lingo.dev": "latest",
     "marked": "^9.0.0",
     "node-cache": "^5.1.0",
+    "say": "^0.16.0",
     "turndown": "^7.0.0",
     "ws": "^8.0.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.58.2"
   }
 }
